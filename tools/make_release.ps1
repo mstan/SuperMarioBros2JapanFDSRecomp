@@ -95,6 +95,7 @@ Copy-Item -Recurse (Join-Path $bin 'assets') $stage
 New-Item -ItemType Directory -Force (Join-Path $stage 'mods') | Out-Null
 Copy-Item -Recurse (Join-Path $bin 'mods\packages') (Join-Path $stage 'mods')
 Copy-Item (Join-Path $root 'LICENSE') (Join-Path $stage 'LICENSE.txt')
+Copy-Item (Join-Path $root 'PERMISSIONS.md') (Join-Path $stage 'PERMISSIONS.md')
 @'
 Super Mario Bros. 2 (Japan) - FDS Static Recompilation
 ======================================================
