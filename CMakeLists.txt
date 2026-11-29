@@ -1,14 +1,15 @@
 cmake_minimum_required(VERSION 3.20)
 project(SuperMarioBros2JapanFDSRecomp C CXX)
 
-set(NESRECOMP_ROOT "${CMAKE_SOURCE_DIR}/nesrecomp" CACHE PATH "NESRecomp engine checkout")
+set(FDSRECOMP_ROOT "${CMAKE_SOURCE_DIR}/fdsrecomp" CACHE PATH "FDSRecomp engine checkout")
+set(NESRECOMP_ROOT "${FDSRECOMP_ROOT}/external/nesrecomp" CACHE PATH "Pinned NES engine")
 
 # nesrecomp/ and recomp-ui/ are git submodules (see .gitmodules). Run
 # setup.bat / setup.sh after cloning, and supply the disk image and
 # bios/disksys.rom yourself (both untracked).
 #
 # FDS titles build on the cycle backend only (nesrecomp runner/cyc): the BIOS
-# runs LLE and disk files compile at their load addresses as RAM views. A local
+# uses the configured FDS services and disk files compile at their load addresses as RAM views. A local
 # capture file (NESRECOMP_CYCLE_CAPTURES, from routes/) can add RAM code the
 # game copies at run time; it holds game code bytes and is never committed.
 # tools/coverage_sites.json contains only observed addresses. The default
@@ -22,7 +23,7 @@ set(NESRECOMP_ROOT "${CMAKE_SOURCE_DIR}/nesrecomp" CACHE PATH "NESRecomp engine 
 # without it.
 option(NESRECOMP_HEADLESS "Build without the SDL window and audio" OFF)
 set(NESRECOMP_CYCLE_CAPTURES "" CACHE FILEPATH "Local RAM capture file (optional; holds game code, never committed)")
-include("${NESRECOMP_ROOT}/runner/cyc/project.cmake")
+include("${FDSRECOMP_ROOT}/cmake/project.cmake")
 find_package(Python3 3.11 REQUIRED COMPONENTS Interpreter)
 set(_smb2j_views "${CMAKE_CURRENT_BINARY_DIR}/smb2j-derived-views.txt")
 set(_smb2j_view_options "")
@@ -45,7 +46,7 @@ set(cycle_options "")
 if(NESRECOMP_HEADLESS)
     list(APPEND cycle_options HEADLESS)
 endif()
-nesrecomp_add_cycle_game(SuperMarioBros2JapanFDSRecomp
+fdsrecomp_add_game(SuperMarioBros2JapanFDSRecomp
     ROM "${CMAKE_SOURCE_DIR}/Super Mario Bros. 2 (Japan) (Debug Value 0).fds"
     BIOS "${CMAKE_SOURCE_DIR}/bios/disksys.rom"
     GAME_CONFIG "${CMAKE_SOURCE_DIR}/game.toml"

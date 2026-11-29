@@ -2,7 +2,7 @@
 
 A native PC build of *Super Mario Bros. 2* for the Famicom Disk System, produced
 by statically recompiling the game's 6502 code to C with
-[nesrecomp](https://github.com/mstan/nesrecomp)'s cycle-accurate backend.
+[fdsrecomp](https://github.com/mstan/fdsrecomp)'s cycle-accurate backend.
 
 The real FDS BIOS runs (LLE): you see the Nintendo boot screen and the disk load
 exactly as on hardware. Every program file on the disk is compiled ahead of time
@@ -67,7 +67,7 @@ root and your BIOS at `bios/disksys.rom`. The BIOS is recompiled into the progra
 and checked against `bios/disksys.toml`. Neither file is tracked.
 
 ```sh
-setup.bat            # or ./setup.sh: checks out nesrecomp + recomp-ui
+setup.bat            # or ./setup.sh: checks out fdsrecomp + its NES engine + recomp-ui
 cmake -S . -B build -G "Visual Studio 17 2022" -A x64
 cmake --build build --config Release
 powershell -File tools/make_release.ps1   # optional: release zip in release/

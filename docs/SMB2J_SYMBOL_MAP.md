@@ -273,4 +273,4 @@ Because the widescreen world cache runs the game's own `AreaParserCore`, object 
 
 ## 9. Reproduction
 
-Reference build: `git clone threecreepio/smb2j-disassembly`; `ca65 -g --debug-info fdswrap.asm`; `ld65 --dbgfile main.fds.dbg -C layout fdswrap.o -o main.fds` (cc65 in `nesrecomp/_refs/cc65`), compare with the image body (skip 16-byte fwNES header). Scripts were kept in the session scratchpad (not committed).
+Reference build: `git clone threecreepio/smb2j-disassembly`; `ca65 -g --debug-info fdswrap.asm`; `ld65 --dbgfile main.fds.dbg -C layout fdswrap.o -o main.fds` (cc65 in `fdsrecomp/external/nesrecomp/_refs/cc65`), compare with the image body (skip 16-byte fwNES header). Scripts were kept in the session scratchpad (not committed).
