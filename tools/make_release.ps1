@@ -101,7 +101,7 @@ Super Mario Bros. 2 (Japan) - FDS Static Recompilation
 ======================================================
 
 A native PC build of Super Mario Bros. 2 for the Famicom Disk System, produced by
-statically recompiling its 6502 code with nesrecomp (github.com/mstan/nesrecomp).
+statically recompiling its 6502 code with fdsrecomp (github.com/mstan/fdsrecomp).
 The real FDS BIOS runs: you see the Nintendo boot screen and the disk load.
 
 No game data is included. You need:
