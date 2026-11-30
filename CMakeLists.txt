@@ -4,7 +4,7 @@ project(SuperMarioBros2JapanFDSRecomp C CXX)
 set(FDSRECOMP_ROOT "${CMAKE_SOURCE_DIR}/fdsrecomp" CACHE PATH "FDSRecomp engine checkout")
 set(NESRECOMP_ROOT "${FDSRECOMP_ROOT}/external/nesrecomp" CACHE PATH "Pinned NES engine")
 
-# nesrecomp/ and recomp-ui/ are git submodules (see .gitmodules). Run
+# fdsrecomp/ (which pins nesrecomp) and recomp-ui/ are git submodules (see .gitmodules). Run
 # setup.bat / setup.sh after cloning, and supply the disk image and
 # bios/disksys.rom yourself (both untracked).
 #

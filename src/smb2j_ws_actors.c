@@ -14,6 +14,7 @@
 #include "smb2j_ws_world.h"
 
 #include "cyc_render.h"
+#include "cyc_video.h"
 #include "mod_function_hooks.h"
 #include "mod_savestate.h"
 #include "mod_runtime.h"
