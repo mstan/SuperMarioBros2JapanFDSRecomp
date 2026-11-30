@@ -2,11 +2,14 @@
 make_release.ps1 -- build and zip the Windows release.
 
   release\SuperMarioBros2JapanFDSRecomp-windows-x64.zip
-    SuperMarioBros2JapanFDSRecomp.exe, SDL2.dll, assets\, mods\packages\, README.txt, LICENSE.txt
+    SuperMarioBros2JapanFDSRecomp.exe, SDL2.dll, the VC++ runtime DLLs, assets\, mods\packages\,
+    README.txt, LICENSE.txt, PERMISSIONS.md, WINDOWS-RUNTIME.md
 
 The zip never contains a disk image, the BIOS, a capture file or saves. Building
-needs your own disk image and bios\disksys.rom (see README.md): the BIOS is
-recompiled into the program. The player supplies both files again at run time.
+needs your own disk image and bios\disksys.rom (see README.md). The program
+carries their recompiled code only; check_embedded_data.py refuses a program
+that carries any other byte of them or a build-machine path. The player
+supplies both files again at run time.
 
 Default native RAM views are derived from the supplied disk image and the
 checked-in observed-PC/profile metadata; no private capture file is required.
@@ -63,7 +66,7 @@ elseif ($Captures) { throw "Explicit capture file does not exist: $Captures" }
 else { Write-Host 'Native views: deriving the qualified default recipe from the supplied disk image.' }
 
 if (-not $SkipBuild) {
-  & $CMake -S $root -B $build -G 'Visual Studio 17 2022' -A x64 -DNESRECOMP_DEV_UI=OFF -DNESRECOMP_HEADLESS=OFF $capArg
+  & $CMake -S $root -B $build -G 'Visual Studio 17 2022' -A x64 -DNESRECOMP_DEV_UI=OFF -DNESRECOMP_HEADLESS=OFF -DNESRECOMP_BUILD_INPUT_PATHS=OFF -DNESRECOMP_ENABLE_TRACE:BOOL=OFF $capArg
   if ($LASTEXITCODE -ne 0) { throw "configure failed ($LASTEXITCODE)" }
   & $CMake --build $build --config Release --parallel
   if ($LASTEXITCODE -ne 0) { throw "build failed ($LASTEXITCODE)" }
@@ -96,6 +99,7 @@ New-Item -ItemType Directory -Force (Join-Path $stage 'mods') | Out-Null
 Copy-Item -Recurse (Join-Path $bin 'mods\packages') (Join-Path $stage 'mods')
 Copy-Item (Join-Path $root 'LICENSE') (Join-Path $stage 'LICENSE.txt')
 Copy-Item (Join-Path $root 'PERMISSIONS.md') (Join-Path $stage 'PERMISSIONS.md')
+Copy-Item (Join-Path $root 'WINDOWS-RUNTIME.md') (Join-Path $stage 'WINDOWS-RUNTIME.md')
 @'
 Super Mario Bros. 2 (Japan) - FDS Static Recompilation
 ======================================================
@@ -129,10 +133,20 @@ $banned = Get-ChildItem -LiteralPath $stage -Recurse -File | Where-Object {
   $_.Extension -in '.fds', '.qd', '.rom', '.nes', '.ips', '.fdssave', '.sav' -or $_.Name -match 'capture|config\.ini|rom\.cfg|^state\.toml$'
 }
 if ($banned) { throw "refusing to package: $($banned.FullName -join ', ')" }
+# The program may carry the game's compiled code, never its other bytes
+# (graphics, tables, text, BIOS data) or the build machine's paths.
+$found = Select-String -LiteralPath $cache -Pattern '^_?Python3_EXECUTABLE:[^=]+=(.+)$' | Select-Object -First 1
+$python = if ($found) { $found.Matches[0].Groups[1].Value.Trim() } else { 'python' }
+$checker = Join-Path $root 'fdsrecomp/external/nesrecomp/tools/check_embedded_data.py'
+& $python $checker --exe (Join-Path $stage "$name.exe") --build-dir $build --json (Join-Path $out 'embedded-data.json')
+if ($LASTEXITCODE -ne 0) { throw 'refusing to package: the program carries image data or a build path (see release\embedded-data.json)' }
 
 $zip = Join-Path $out $ArchiveName
 if (Test-Path $zip) { Remove-Item -Force $zip }
-Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $zip
+# Windows PowerShell's Compress-Archive writes backslash entry names; the
+# engine's archiver writes portable '/' names and verifies every entry.
+. (Join-Path $root 'fdsrecomp/external/nesrecomp/tools/release_windows_common.ps1')
+New-VerifiedReleaseArchive $stage $zip
 Write-Host "wrote $zip"
 $stageAbsolute = [IO.Path]::GetFullPath($stage)
 $outPrefix = [IO.Path]::GetFullPath($out).TrimEnd('\') + '\'
