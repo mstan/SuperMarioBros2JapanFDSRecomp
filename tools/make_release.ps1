@@ -143,7 +143,10 @@ if ($LASTEXITCODE -ne 0) { throw 'refusing to package: the program carries image
 
 $zip = Join-Path $out $ArchiveName
 if (Test-Path $zip) { Remove-Item -Force $zip }
-Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $zip
+# Windows PowerShell's Compress-Archive writes backslash entry names; the
+# engine's archiver writes portable '/' names and verifies every entry.
+. (Join-Path $root 'fdsrecomp/external/nesrecomp/tools/release_windows_common.ps1')
+New-VerifiedReleaseArchive $stage $zip
 Write-Host "wrote $zip"
 $stageAbsolute = [IO.Path]::GetFullPath($stage)
 $outPrefix = [IO.Path]::GetFullPath($out).TrimEnd('\') + '\'
