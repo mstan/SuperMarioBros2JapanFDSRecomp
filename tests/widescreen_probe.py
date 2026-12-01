@@ -63,7 +63,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PLAY = ROOT / 'routes' / 'play.txt'
 WIDTHS = {'16:9': 426, '21:9': 560, '32:9': 854}
-PACKAGE = 'super-mario-bros-2-japan-fds.enhancement.widescreen'
+PACKAGE = 'nesrecomp.widescreen'
 INJURY_TIMER = '0x79E:8'
 
 
