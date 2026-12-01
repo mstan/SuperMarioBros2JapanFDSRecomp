@@ -67,7 +67,7 @@ root and your BIOS at `bios/disksys.rom`. The BIOS is recompiled into the progra
 and checked against `bios/disksys.toml`. Neither file is tracked.
 
 ```sh
-setup.bat            # or ./setup.sh: checks out fdsrecomp + its NES engine + recomp-ui
+git submodule update --init --recursive            # fdsrecomp + its NES engine + recomp-ui
 cmake -S . -B build -G "Visual Studio 17 2022" -A x64
 cmake --build build --config Release
 powershell -File tools/make_release.ps1   # optional: release zip in release/
@@ -80,7 +80,7 @@ It also accounts for World 9 retaining part of the World 8 disk overlay. Every
 compiled view retains its byte guards and interpreter fallback.
 
 `-DNESRECOMP_HEADLESS=ON` builds without a window, for scripted runs. `routes/`
-holds scripted play routes (`python routes/run_routes.py <exe>`). The same routes
+holds scripted play routes (`python fdsrecomp/external/nesrecomp/tools/cyc/run_routes.py <exe>`). The same routes
 can also produce a local RAM capture file (`--capture-log cyc_captures.txt`, then
 configure with `-DNESRECOMP_CYCLE_CAPTURES=cyc_captures.txt`), which compiles the
 code the game copies into RAM as well. That file contains game code, so it is

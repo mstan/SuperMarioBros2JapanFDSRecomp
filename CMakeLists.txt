@@ -5,7 +5,7 @@ set(FDSRECOMP_ROOT "${CMAKE_SOURCE_DIR}/fdsrecomp" CACHE PATH "FDSRecomp engine 
 set(NESRECOMP_ROOT "${FDSRECOMP_ROOT}/external/nesrecomp" CACHE PATH "Pinned NES engine")
 
 # fdsrecomp/ (which pins nesrecomp) and recomp-ui/ are git submodules (see .gitmodules). Run
-# setup.bat / setup.sh after cloning, and supply the disk image and
+# `git submodule update --init --recursive` after cloning, and supply the disk image and
 # bios/disksys.rom yourself (both untracked).
 #
 # FDS titles build on the cycle backend only (nesrecomp runner/cyc): the BIOS
