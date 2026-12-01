@@ -5,7 +5,7 @@ set(FDSRECOMP_ROOT "${CMAKE_SOURCE_DIR}/fdsrecomp" CACHE PATH "FDSRecomp engine 
 set(NESRECOMP_ROOT "${FDSRECOMP_ROOT}/external/nesrecomp" CACHE PATH "Pinned NES engine")
 
 # fdsrecomp/ (which pins nesrecomp) and recomp-ui/ are git submodules (see .gitmodules). Run
-# setup.bat / setup.sh after cloning, and supply the disk image and
+# `git submodule update --init --recursive` after cloning, and supply the disk image and
 # bios/disksys.rom yourself (both untracked).
 #
 # FDS titles build on the cycle backend only (nesrecomp runner/cyc): the BIOS
@@ -16,11 +16,10 @@ set(NESRECOMP_ROOT "${FDSRECOMP_ROOT}/external/nesrecomp" CACHE PATH "Pinned NES
 # build derives guarded code views from the supplied disk image and keeps
 # rewritten operands live; additional private captures remain optional.
 #
-# The game's own additions (HOST_EXTRAS, src/): the widescreen mod
-# (docs/WIDESCREEN.md), an opt-in package of the mod runtime (MODS, the
-# launcher's Mods screen; mods/preloaded). It hooks the game.toml
-# [[mod_function_hook]] sites; with the mod off the program runs exactly as
-# without it.
+# The game's own additions (HOST_EXTRAS, src/): the projection behind the
+# engine's Widescreen mod (cyc_widescreen.h; docs/WIDESCREEN.md). It hooks the
+# game.toml [[mod_function_hook]] sites; with the mod off the program runs
+# exactly as without it.
 option(NESRECOMP_HEADLESS "Build without the SDL window and audio" OFF)
 set(NESRECOMP_CYCLE_CAPTURES "" CACHE FILEPATH "Local RAM capture file (optional; holds game code, never committed)")
 include("${FDSRECOMP_ROOT}/cmake/project.cmake")
@@ -52,7 +51,8 @@ fdsrecomp_add_game(SuperMarioBros2JapanFDSRecomp
     GAME_CONFIG "${CMAKE_SOURCE_DIR}/game.toml"
     BOXART "${CMAKE_SOURCE_DIR}/boxart.tga"
     CAPTURE_FILE "${_smb2j_views}"
-    MODS GAME_ID "super-mario-bros-2-japan-fds"
+    GAME_ID "super-mario-bros-2-japan-fds"
+    WIDESCREEN WIDESCREEN_OPTIONS "${CMAKE_SOURCE_DIR}/mods/widescreen_options.toml"
     HOST_EXTRAS
         "${CMAKE_SOURCE_DIR}/src/smb2j_ws.c"
         "${CMAKE_SOURCE_DIR}/src/smb2j_ws_world.c"
@@ -61,9 +61,3 @@ fdsrecomp_add_game(SuperMarioBros2JapanFDSRecomp
     ${cycle_options})
 target_include_directories(SuperMarioBros2JapanFDSRecomp PRIVATE "${CMAKE_SOURCE_DIR}/src")
 
-# The preloaded mod catalog beside the executable (packages only: the player's
-# selection, state.toml, is written there by the launcher).
-add_custom_command(TARGET SuperMarioBros2JapanFDSRecomp POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E copy_directory
-        "${CMAKE_SOURCE_DIR}/mods/preloaded" "$<TARGET_FILE_DIR:SuperMarioBros2JapanFDSRecomp>/mods"
-    COMMENT "Staging the preloaded mod packages")

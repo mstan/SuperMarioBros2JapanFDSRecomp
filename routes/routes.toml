@@ -1,5 +1,5 @@
 # Scripted routes: build inputs for cyc_captures.txt and the coverage check.
-# python routes/run_routes.py build/headless/SuperMarioBros2JapanFDSRecomp.exe [--capture-log cyc_captures.txt]
+# python fdsrecomp/external/nesrecomp/tools/cyc/run_routes.py build/headless/SuperMarioBros2JapanFDSRecomp.exe [--capture-log cyc_captures.txt]
 
 [[route]]
 name = "boot"        # BIOS disk load to the title (nesref gate route, title at 751)
