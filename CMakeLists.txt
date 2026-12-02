@@ -3,6 +3,8 @@ project(SuperMarioBros2JapanFDSRecomp C CXX)
 
 set(FDSRECOMP_ROOT "${CMAKE_SOURCE_DIR}/fdsrecomp" CACHE PATH "FDSRecomp engine checkout")
 set(NESRECOMP_ROOT "${FDSRECOMP_ROOT}/external/nesrecomp" CACHE PATH "Pinned NES engine")
+set(NESRECOMP_ROM "${CMAKE_SOURCE_DIR}/Super Mario Bros. 2 (Japan) (Debug Value 0).fds" CACHE FILEPATH "Original disk image (not distributed)")
+set(NESRECOMP_FDS_BIOS "${CMAKE_SOURCE_DIR}/bios/disksys.rom" CACHE FILEPATH "Original FDS BIOS (not distributed)")
 
 # fdsrecomp/ (which pins nesrecomp) and recomp-ui/ are git submodules (see .gitmodules). Run
 # `git submodule update --init --recursive` after cloning, and supply the disk image and
@@ -31,7 +33,7 @@ if(NESRECOMP_CYCLE_CAPTURES)
     set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${NESRECOMP_CYCLE_CAPTURES}")
 endif()
 execute_process(COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/prepare_ram_views.py"
-    --rom "${CMAKE_CURRENT_SOURCE_DIR}/Super Mario Bros. 2 (Japan) (Debug Value 0).fds"
+    --rom "${NESRECOMP_ROM}"
     --out "${_smb2j_views}" ${_smb2j_view_options}
     RESULT_VARIABLE _smb2j_views_result)
 if(NOT _smb2j_views_result EQUAL 0)
@@ -40,14 +42,14 @@ endif()
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/tools/prepare_ram_views.py"
     "${CMAKE_CURRENT_SOURCE_DIR}/tools/coverage_sites.json"
-    "${CMAKE_CURRENT_SOURCE_DIR}/Super Mario Bros. 2 (Japan) (Debug Value 0).fds")
+    "${NESRECOMP_ROM}")
 set(cycle_options "")
 if(NESRECOMP_HEADLESS)
     list(APPEND cycle_options HEADLESS)
 endif()
 fdsrecomp_add_game(SuperMarioBros2JapanFDSRecomp
-    ROM "${CMAKE_SOURCE_DIR}/Super Mario Bros. 2 (Japan) (Debug Value 0).fds"
-    BIOS "${CMAKE_SOURCE_DIR}/bios/disksys.rom"
+    ROM "${NESRECOMP_ROM}"
+    BIOS "${NESRECOMP_FDS_BIOS}"
     GAME_CONFIG "${CMAKE_SOURCE_DIR}/game.toml"
     BOXART "${CMAKE_SOURCE_DIR}/boxart.tga"
     CAPTURE_FILE "${_smb2j_views}"

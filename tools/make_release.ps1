@@ -4,18 +4,19 @@
 #   powershell -File tools\make_release.ps1 [-Ingest] [-Captures FILE] [-SkipBuild] [-BuildDir build_release]
 # -Ingest first runs the routes on a headless build and merges the RAM code they
 # ran into the capture file (captures contain game bytes and stay private).
-param([string]$BuildDir='build_release', [string]$EngineRoot, [string]$RecompUi, [switch]$SkipBuild,
+param([string]$Rom, [string]$Bios, [string]$BuildDir='build_release', [string]$EngineRoot, [string]$RecompUi, [switch]$SkipBuild,
       [string]$Captures='', [switch]$Ingest, [string]$ArchiveName='SuperMarioBros2JapanFDSRecomp-windows-x64.zip')
 $ErrorActionPreference='Stop'
 $root=Split-Path -Parent $PSScriptRoot
 if (-not $EngineRoot) { $EngineRoot=Join-Path $root 'fdsrecomp/external/nesrecomp' }
-$disk=Join-Path $root 'Super Mario Bros. 2 (Japan) (Debug Value 0).fds'
+$disk=if ($Rom) { $Rom } else { Join-Path $root 'Super Mario Bros. 2 (Japan) (Debug Value 0).fds' }
+$biosArgs=if ($Bios) { @("-DNESRECOMP_FDS_BIOS=$Bios") } else { @() }
 if ($Ingest -and -not $Captures) { $Captures=Join-Path $root 'cyc_captures.txt' }
 if ($Captures) { $Captures=[IO.Path]::GetFullPath($Captures) }
 if ($Ingest) {
     $ingest=Join-Path $root 'build_ingest'
     $pre=if (Test-Path -LiteralPath $Captures) { "-DNESRECOMP_CYCLE_CAPTURES=$Captures" } else { '-DNESRECOMP_CYCLE_CAPTURES=' }
-    & (Join-Path $EngineRoot 'tools/build_cycle_windows.ps1') -ProjectRoot $root -Rom $disk -BuildDir $ingest -EngineRoot $EngineRoot -RecompUi $RecompUi -CMakeArgs @('-DNESRECOMP_HEADLESS=ON', $pre)
+    & (Join-Path $EngineRoot 'tools/build_cycle_windows.ps1') -ProjectRoot $root -Rom $disk -BuildDir $ingest -EngineRoot $EngineRoot -RecompUi $RecompUi -CMakeArgs (@('-DNESRECOMP_HEADLESS=ON', $pre) + $biosArgs)
     $exe=Get-ChildItem -LiteralPath $ingest -Recurse -Filter 'SuperMarioBros2JapanFDSRecomp.exe' | Where-Object { $_.FullName -notmatch '\CMakeFiles\' } | Select-Object -First 1
     Push-Location $root
     try { python (Join-Path $EngineRoot 'tools/cyc/run_routes.py') $exe.FullName --capture-log $Captures; if ($LASTEXITCODE) { throw "routes failed ($LASTEXITCODE)" } }
@@ -26,6 +27,7 @@ if ($Captures) {
     if (-not (Test-Path -LiteralPath $Captures)) { throw "Explicit capture file does not exist: $Captures" }
     $cmakeArgs=@("-DNESRECOMP_CYCLE_CAPTURES=$Captures")
 }
+$cmakeArgs += $biosArgs
 $extra=@{}
 foreach ($doc in 'PERMISSIONS.md','WINDOWS-RUNTIME.md') { $extra[$doc]=Join-Path $root $doc }
 & (Join-Path $EngineRoot 'tools/package_cycle_windows.ps1') -ProjectRoot $root -Target 'SuperMarioBros2JapanFDSRecomp' -Title 'Super Mario Bros. 2 (Japan)' -BuildDir $BuildDir -Rom $disk -EngineRoot $EngineRoot -RecompUi $RecompUi -SkipBuild:$SkipBuild -CMakeArgs $cmakeArgs -ArchiveName $ArchiveName -AdditionalFiles $extra -ReadmeText @'
